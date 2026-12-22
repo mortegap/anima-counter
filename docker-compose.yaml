@@ -1,5 +1,4 @@
 services:
-  # Base de datos PostgreSQL
   postgres:
     image: postgres:15-alpine
     container_name: anima-counter-db
@@ -22,7 +21,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # Backend API Node.js
   backend:
     build:
       context: ./backend
@@ -43,6 +41,7 @@ services:
       - DB_NAME=${DB_NAME}
       - DB_USER=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET must be set}
       - PORT=${BACKEND_PORT}
       - FRONTEND_URL=${FRONTEND_URL}
     healthcheck:
@@ -51,7 +50,6 @@ services:
       timeout: 10s
       retries: 3
 
-  # Aplicación Frontend Vue.js
   frontend:
     build:
       context: .
@@ -69,20 +67,6 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-
-  # Adminer para gestión de la base de datos (opcional)
-  adminer:
-    image: adminer:latest
-    container_name: anima-counter-adminer
-    restart: unless-stopped
-    ports:
-      - "${ADMINER_PORT}:8080"
-    networks:
-      - anima-network
-    depends_on:
-      - postgres
-    environment:
-      ADMINER_DEFAULT_SERVER: ${ADMINER_DEFAULT_SERVER}
 
 volumes:
   postgres_data:

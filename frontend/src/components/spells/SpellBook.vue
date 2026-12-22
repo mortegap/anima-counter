@@ -102,7 +102,6 @@
       </div>
     </div>
 
-    <!-- Importar SpellForm como modal -->
     <SpellForm ref="spellFormRef" />
   </div>
 </template>
@@ -146,13 +145,12 @@ export default {
 
     const handleAddToReadyToCast = async (spell, level) => {
       try {
-        // Determinar el coste de zeon y mantenimiento según el nivel
         let zeonCost = 0;
         let mantainCost = 0;
         let levelName = '';
 
-        console.log('🔍 Hechizo completo:', spell);
-        console.log('📊 Nivel seleccionado:', level);
+        console.log('Hechizo completo:', spell);
+        console.log('Nivel seleccionado:', level);
 
         switch(level) {
           case 'base':
@@ -186,15 +184,14 @@ export default {
           spell_index: gameState.readyToCast.length
         };
 
-        console.log('📤 Datos a enviar:', dataToSend);
+        console.log('Datos a enviar:', dataToSend);
 
-        // Añadir a ready to cast con los campos correctos que espera el backend
         await gameState.addToReadyToCast(dataToSend);
 
-        console.log(`✅ ${spell.spell_name} (${levelName}) añadido a hechizos a lanzar`);
+        console.log(`${spell.spell_name} (${levelName}) añadido a hechizos a lanzar`);
       } catch (error) {
-        console.error('❌ Error completo:', error);
-        console.error('❌ Respuesta del servidor:', error.response?.data);
+        console.error('Error completo:', error);
+        console.error('Respuesta del servidor:', error.response?.data);
       }
     };
 

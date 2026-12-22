@@ -88,24 +88,20 @@ export default {
     const gameState = useGameStateStore()
     const isEditing = ref(false)
 
-    // Variables locales para edición
     const localRzeon = ref(gameState.rzeon)
     const localAct = ref(gameState.act)
     const localRzeoni = ref(gameState.rzeoni)
     const localZeon = ref(gameState.zeon)
     const localLifePoints = ref(gameState.life_points)
 
-    // Sincronizar automáticamente cuando cambia rzeon en el store
     watch(() => gameState.rzeon, (newVal) => {
       localRzeon.value = newVal
     })
 
-    // Sincronizar automáticamente cuando cambian los life_points en el store
     watch(() => gameState.life_points, (newVal) => {
       localLifePoints.value = newVal
     })
 
-    // Sincronizar con el store cuando cambian
     const syncWithStore = () => {
       localRzeon.value = gameState.rzeon
       localAct.value = gameState.act
@@ -116,14 +112,12 @@ export default {
 
     const toggleEdit = async () => {
       if (isEditing.value) {
-        // Guardar cambios
         await gameState.updateCharacteristics({
           zeon: localZeon.value,
           act: localAct.value,
           rzeoni: localRzeoni.value
         })
       } else {
-        // Sincronizar valores antes de editar
         syncWithStore()
       }
       isEditing.value = !isEditing.value

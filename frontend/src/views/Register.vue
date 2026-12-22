@@ -93,7 +93,6 @@ export default {
     const handleRegister = async () => {
       errorMessage.value = ''
 
-      // Validar que las contraseñas coincidan
       if (password.value !== confirmPassword.value) {
         errorMessage.value = t('auth.passwordsDontMatch')
         return

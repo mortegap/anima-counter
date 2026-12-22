@@ -1,14 +1,14 @@
-.PHONY: help dev prod build up down logs clean test
+.PHONY: help dev dev-build dev-detached dev-down dev-clean dev-logs dev-logs-backend dev-logs-frontend dev-restart prod prod-build prod-down prod-logs prod-restart db-shell db-backup db-restore db-reset ps logs shell-backend shell-frontend clean install env-setup
 
-# Variables
-DOCKER_COMPOSE_DEV = docker-compose -f docker-compose.dev.yml
-DOCKER_COMPOSE_PROD = docker-compose -f docker-compose.yaml
+SHELL := /bin/bash
 
-# Colores para output
+DOCKER_COMPOSE_DEV = docker compose -f docker-compose.dev.yml
+DOCKER_COMPOSE_PROD = docker compose -f docker-compose.yaml
+
 BLUE = \033[0;34m
 GREEN = \033[0;32m
 YELLOW = \033[0;33m
-NC = \033[0m # No Color
+NC = \033[0m
 
 ##@ General
 
@@ -20,25 +20,25 @@ help: ## Mostrar esta ayuda
 ##@ Development
 
 dev: ## Iniciar entorno de desarrollo (hot-reload)
-	@echo "$(GREEN)🚀 Iniciando entorno de desarrollo...$(NC)"
+	@echo "$(GREEN)Iniciando entorno de desarrollo...$(NC)"
 	$(DOCKER_COMPOSE_DEV) up
 
 dev-build: ## Iniciar desarrollo reconstruyendo imágenes
-	@echo "$(GREEN)🔨 Reconstruyendo y iniciando desarrollo...$(NC)"
+	@echo "$(GREEN)Reconstruyendo y iniciando desarrollo...$(NC)"
 	$(DOCKER_COMPOSE_DEV) up --build
 
 dev-detached: ## Iniciar desarrollo en background
-	@echo "$(GREEN)🚀 Iniciando desarrollo en background...$(NC)"
+	@echo "$(GREEN)Iniciando desarrollo en background...$(NC)"
 	$(DOCKER_COMPOSE_DEV) up -d
 
 dev-down: ## Detener entorno de desarrollo
-	@echo "$(YELLOW)⏹️  Deteniendo desarrollo...$(NC)"
+	@echo "$(YELLOW)Deteniendo desarrollo...$(NC)"
 	$(DOCKER_COMPOSE_DEV) down
 
 dev-clean: ## Detener y limpiar volúmenes de desarrollo
-	@echo "$(YELLOW)🧹 Limpiando entorno de desarrollo...$(NC)"
+	@echo "$(YELLOW)Limpiando entorno de desarrollo...$(NC)"
 	$(DOCKER_COMPOSE_DEV) down -v
-	@echo "$(GREEN)✅ Limpieza completada$(NC)"
+	@echo "$(GREEN)Limpieza completada$(NC)"
 
 dev-logs: ## Ver logs de desarrollo
 	$(DOCKER_COMPOSE_DEV) logs -f
@@ -50,66 +50,66 @@ dev-logs-frontend: ## Ver logs del frontend
 	$(DOCKER_COMPOSE_DEV) logs -f frontend
 
 dev-restart: ## Reiniciar servicios de desarrollo
-	@echo "$(YELLOW)🔄 Reiniciando servicios...$(NC)"
+	@echo "$(YELLOW)Reiniciando servicios...$(NC)"
 	$(DOCKER_COMPOSE_DEV) restart
 
 ##@ Production
 
 prod: ## Iniciar entorno de producción
-	@echo "$(GREEN)🚀 Iniciando producción...$(NC)"
+	@echo "$(GREEN)Iniciando producción...$(NC)"
 	$(DOCKER_COMPOSE_PROD) up -d
 
 prod-build: ## Construir e iniciar producción
-	@echo "$(GREEN)🔨 Construyendo producción...$(NC)"
+	@echo "$(GREEN)Construyendo producción...$(NC)"
 	$(DOCKER_COMPOSE_PROD) up -d --build
 
 prod-down: ## Detener producción
-	@echo "$(YELLOW)⏹️  Deteniendo producción...$(NC)"
+	@echo "$(YELLOW)Deteniendo producción...$(NC)"
 	$(DOCKER_COMPOSE_PROD) down
 
 prod-logs: ## Ver logs de producción
 	$(DOCKER_COMPOSE_PROD) logs -f
 
 prod-restart: ## Reiniciar producción
-	@echo "$(YELLOW)🔄 Reiniciando producción...$(NC)"
+	@echo "$(YELLOW)Reiniciando producción...$(NC)"
 	$(DOCKER_COMPOSE_PROD) restart
 
 ##@ Database
 
 db-shell: ## Conectar a PostgreSQL (desarrollo)
-	@echo "$(BLUE)📊 Conectando a PostgreSQL...$(NC)"
+	@echo "$(BLUE)Conectando a PostgreSQL...$(NC)"
 	$(DOCKER_COMPOSE_DEV) exec postgres psql -U anima_user -d anima_counter_dev
 
 db-backup: ## Crear backup de la base de datos
-	@echo "$(GREEN)💾 Creando backup...$(NC)"
+	@echo "$(GREEN)Creando backup...$(NC)"
 	@mkdir -p backups
 	$(DOCKER_COMPOSE_DEV) exec -T postgres pg_dump -U anima_user anima_counter_dev > backups/backup-$$(date +%Y%m%d-%H%M%S).sql
-	@echo "$(GREEN)✅ Backup creado en backups/$(NC)"
+	@echo "$(GREEN)Backup creado en backups/$(NC)"
 
 db-restore: ## Restaurar backup (usar: make db-restore FILE=backup.sql)
 	@if [ -z "$(FILE)" ]; then \
-		echo "$(YELLOW)⚠️  Uso: make db-restore FILE=backups/backup-XXXXXXX.sql$(NC)"; \
+		echo "$(YELLOW)Uso: make db-restore FILE=backups/backup-XXXXXXX.sql$(NC)"; \
 		exit 1; \
 	fi
-	@echo "$(YELLOW)⚠️  Restaurando backup: $(FILE)$(NC)"
+	@echo "$(YELLOW)Restaurando backup: $(FILE)$(NC)"
 	$(DOCKER_COMPOSE_DEV) exec -T postgres psql -U anima_user anima_counter_dev < $(FILE)
-	@echo "$(GREEN)✅ Backup restaurado$(NC)"
+	@echo "$(GREEN)Backup restaurado$(NC)"
 
-db-reset: ## Reiniciar base de datos (⚠️ BORRA TODOS LOS DATOS)
-	@echo "$(YELLOW)⚠️  ADVERTENCIA: Esto borrará todos los datos$(NC)"
+db-reset: ## Reiniciar base de datos (BORRA TODOS LOS DATOS)
+	@echo "$(YELLOW)ADVERTENCIA: Esto borrará todos los datos$(NC)"
 	@read -p "¿Estás seguro? [y/N] " -n 1 -r; \
 	echo; \
 	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
-		echo "$(YELLOW)🗑️  Reseteando base de datos...$(NC)"; \
+		echo "$(YELLOW)Reseteando base de datos...$(NC)"; \
 		$(DOCKER_COMPOSE_DEV) down -v; \
 		$(DOCKER_COMPOSE_DEV) up -d postgres; \
-		echo "$(GREEN)✅ Base de datos reseteada$(NC)"; \
+		echo "$(GREEN)Base de datos reseteada$(NC)"; \
 	fi
 
 ##@ Utilities
 
 ps: ## Ver estado de contenedores
-	@echo "$(BLUE)📋 Estado de contenedores:$(NC)"
+	@echo "$(BLUE)Estado de contenedores:$(NC)"
 	@$(DOCKER_COMPOSE_DEV) ps
 
 logs: ## Ver todos los logs (desarrollo)
@@ -122,39 +122,28 @@ shell-frontend: ## Abrir shell en contenedor frontend
 	$(DOCKER_COMPOSE_DEV) exec frontend sh
 
 clean: ## Limpiar todo (contenedores, imágenes, volúmenes)
-	@echo "$(YELLOW)⚠️  ADVERTENCIA: Esto eliminará todos los contenedores, imágenes y volúmenes$(NC)"
+	@echo "$(YELLOW)ADVERTENCIA: Esto eliminará todos los contenedores, imágenes y volúmenes$(NC)"
 	@read -p "¿Estás seguro? [y/N] " -n 1 -r; \
 	echo; \
 	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
-		echo "$(YELLOW)🧹 Limpiando todo...$(NC)"; \
+		echo "$(YELLOW)Limpiando todo...$(NC)"; \
 		$(DOCKER_COMPOSE_DEV) down -v --rmi all; \
 		$(DOCKER_COMPOSE_PROD) down -v --rmi all; \
 		docker system prune -af; \
-		echo "$(GREEN)✅ Limpieza completada$(NC)"; \
+		echo "$(GREEN)Limpieza completada$(NC)"; \
 	fi
 
 install: ## Instalar dependencias localmente
-	@echo "$(GREEN)📦 Instalando dependencias del backend...$(NC)"
+	@echo "$(GREEN)Instalando dependencias del backend...$(NC)"
 	cd backend && npm install
-	@echo "$(GREEN)📦 Instalando dependencias del frontend...$(NC)"
+	@echo "$(GREEN)Instalando dependencias del frontend...$(NC)"
 	cd frontend && npm install
-	@echo "$(GREEN)✅ Dependencias instaladas$(NC)"
+	@echo "$(GREEN)Dependencias instaladas$(NC)"
 
 env-setup: ## Crear archivos .env desde ejemplos
 	@if [ ! -f .env ]; then \
-		cp .env.dev.example .env; \
-		echo "$(GREEN)✅ Creado .env desde .env.dev.example$(NC)"; \
+		cp .env.example .env; \
+		echo "$(GREEN)Creado .env desde .env.example$(NC)"; \
 	else \
-		echo "$(YELLOW)⚠️  .env ya existe$(NC)"; \
+		echo "$(YELLOW).env ya existe$(NC)"; \
 	fi
-
-##@ Testing (Pendiente - Fase 4)
-
-test: ## Ejecutar tests (pendiente)
-	@echo "$(YELLOW)⚠️  Tests no implementados aún (Fase 4)$(NC)"
-
-test-backend: ## Tests del backend (pendiente)
-	@echo "$(YELLOW)⚠️  Tests de backend no implementados aún$(NC)"
-
-test-frontend: ## Tests del frontend (pendiente)
-	@echo "$(YELLOW)⚠️  Tests de frontend no implementados aún$(NC)"

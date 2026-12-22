@@ -1,13 +1,8 @@
-/**
- * Middleware genérico para validar el cuerpo de las peticiones con Joi schemas
- * @param {Object} schema - Schema de Joi para validar
- * @returns {Function} Middleware de Express
- */
 function validateBody(schema) {
   return (req, res, next) => {
     const { error, value } = schema.validate(req.body, {
-      abortEarly: false, // Retorna todos los errores, no solo el primero
-      stripUnknown: true // Elimina campos no definidos en el schema
+      abortEarly: false,
+      stripUnknown: true
     });
 
     if (error) {
@@ -22,17 +17,11 @@ function validateBody(schema) {
       });
     }
 
-    // Reemplazar req.body con los valores validados y sanitizados
     req.body = value;
     next();
   };
 }
 
-/**
- * Middleware para validar parámetros de ruta con Joi schemas
- * @param {Object} schema - Schema de Joi para validar
- * @returns {Function} Middleware de Express
- */
 function validateParams(schema) {
   return (req, res, next) => {
     const { error, value } = schema.validate(req.params, {
@@ -57,11 +46,6 @@ function validateParams(schema) {
   };
 }
 
-/**
- * Middleware para validar query strings con Joi schemas
- * @param {Object} schema - Schema de Joi para validar
- * @returns {Function} Middleware de Express
- */
 function validateQuery(schema) {
   return (req, res, next) => {
     const { error, value } = schema.validate(req.query, {

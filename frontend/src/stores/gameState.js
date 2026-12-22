@@ -4,8 +4,8 @@ import { useProfilesStore } from './profiles'
 
 export const useGameStateStore = defineStore('gameState', {
   state: () => ({
-    // Estado del juego
     turn_number: 0,
+    // zeon is the maximum, rzeon the current reserve
     zeon: 0,
     rzeon: 0,
     act: 0,
@@ -18,27 +18,21 @@ export const useGameStateStore = defineStore('gameState', {
     mantainZeonToSpend: 0,
     life_points: 0,
 
-    // Listas de hechizos
     spellBook: [],
     readyToCast: [],
     spellMantainList: [],
 
-    // Estado de carga
     loading: false,
     error: null
   }),
 
   getters: {
-    // Zeon total acumulado
     totalZeonAccumulated: (state) => state.zeona + state.zeonp,
 
-    // Zeon disponible para gastar
     availableZeon: (state) => state.rzeon + state.zeona + state.zeonp - state.zeonToSpend - state.mantainZeonToSpend,
 
-    // Total de hechizos a lanzar
     totalReadyToCast: (state) => state.readyToCast.length,
 
-    // Total de hechizos mantenidos
     totalMantained: (state) => state.spellMantainList.length
   },
 
@@ -57,23 +51,19 @@ export const useGameStateStore = defineStore('gameState', {
 
         const profileId = profilesStore.activeProfileId
 
-        // Cargar estado del juego
         const gameStateResponse = await axios.get(`/api/gamestate/${profileId}`)
         this.updateLocalGameState(gameStateResponse.data)
 
-        // Cargar hechizos
         const spellsResponse = await axios.get(`/api/spells/${profileId}`)
         this.spellBook = spellsResponse.data
 
-        // Cargar ready to cast
         const readyToCastResponse = await axios.get(`/api/ready-to-cast/${profileId}`)
         this.readyToCast = readyToCastResponse.data
         this.updateZeonToSpend()
 
-        // Cargar spell mantain list
-        console.log('🔍 Cargando spell mantain list para perfil:', profileId)
+        console.log('Cargando spell mantain list para perfil:', profileId)
         const spellMantainResponse = await axios.get(`/api/spell-mantain/${profileId}`)
-        console.log('📦 Respuesta spell mantain:', spellMantainResponse.data)
+        console.log('Respuesta spell mantain:', spellMantainResponse.data)
         this.spellMantainList = spellMantainResponse.data
         this.updateMantainZeonToSpend()
 
@@ -86,7 +76,6 @@ export const useGameStateStore = defineStore('gameState', {
     },
 
     updateLocalGameState(gameState) {
-      // Usar nullish coalescing (??) para permitir valores 0
       this.turn_number = gameState.turn_number ?? 0
       this.zeon = gameState.zeon ?? 0
       this.rzeon = gameState.rzeon ?? 0
@@ -127,10 +116,9 @@ export const useGameStateStore = defineStore('gameState', {
       }
     },
 
-    // Métodos de control de turnos
     async nextTurn() {
-      console.log('🔄 nextTurn() llamado')
-      console.log('📊 Valores antes:', {
+      console.log('nextTurn() llamado')
+      console.log('Valores antes:', {
         turn_number: this.turn_number,
         rzeon: this.rzeon,
         mantainZeonToSpend: this.mantainZeonToSpend,
@@ -139,21 +127,19 @@ export const useGameStateStore = defineStore('gameState', {
 
       this.turn_number++
 
-      // Acumular act en zeona solo si acu está activo
       if (this.acu && this.act > 0) {
         this.zeona += this.act
       }
 
-      // Restar zeon de mantenimiento de hechizos activos de la reserva de zeon
       if (this.mantainZeonToSpend > 0) {
         const rzeonAntes = this.rzeon
         this.rzeon = Math.max(this.rzeon - this.mantainZeonToSpend, 0)
-        console.log(`✅ Zeon de mantenimiento restado: ${rzeonAntes} - ${this.mantainZeonToSpend} = ${this.rzeon}`)
+        console.log(`Zeon de mantenimiento restado: ${rzeonAntes} - ${this.mantainZeonToSpend} = ${this.rzeon}`)
       } else {
-        console.log('⚠️ mantainZeonToSpend es 0 o undefined')
+        console.log('mantainZeonToSpend es 0 o undefined')
       }
 
-      console.log('📊 Valores después:', {
+      console.log('Valores después:', {
         turn_number: this.turn_number,
         rzeon: this.rzeon
       })
@@ -165,12 +151,10 @@ export const useGameStateStore = defineStore('gameState', {
       if (this.turn_number > 0) {
         this.turn_number--
 
-        // Revertir acumulación de act solo si acu está activo
         if (this.acu && this.act > 0) {
           this.zeona = Math.max(this.zeona - this.act, 0)
         }
 
-        // Revertir resta de zeon de mantenimiento
         if (this.mantainZeonToSpend > 0) {
           this.rzeon = Math.min(this.rzeon + this.mantainZeonToSpend, this.zeon)
         }
@@ -180,7 +164,6 @@ export const useGameStateStore = defineStore('gameState', {
     },
 
     async newDay() {
-      // Sumar rzeoni (regeneración zeónica) a rzeon (reserva de zeon) sin superar zeon (máximo)
       const newRzeon = this.rzeon + this.rzeoni
       this.rzeon = Math.min(newRzeon, this.zeon)
 
@@ -195,7 +178,6 @@ export const useGameStateStore = defineStore('gameState', {
       await this.saveGameState()
     },
 
-    // Métodos de control de zeon
     updateZeonToSpend() {
       this.zeonToSpend = this.readyToCast.reduce((sum, spell) => {
         return sum + (spell.spell_zeon || spell.zeon_cost || 0)
@@ -203,8 +185,8 @@ export const useGameStateStore = defineStore('gameState', {
     },
 
     updateMantainZeonToSpend() {
-      console.log('🔍 updateMantainZeonToSpend() llamado')
-      console.log('📋 spellMantainList:', this.spellMantainList)
+      console.log('updateMantainZeonToSpend() llamado')
+      console.log('spellMantainList:', this.spellMantainList)
 
       this.mantainZeonToSpend = this.spellMantainList.reduce((sum, spell) => {
         const mantainValue = spell.spell_mantain || spell.mantain_cost || 0
@@ -212,7 +194,7 @@ export const useGameStateStore = defineStore('gameState', {
         return sum + mantainValue
       }, 0)
 
-      console.log('✅ Total mantainZeonToSpend:', this.mantainZeonToSpend)
+      console.log('Total mantainZeonToSpend:', this.mantainZeonToSpend)
     },
 
     async addZeonAccumulated(amount, type = 'normal') {
@@ -239,7 +221,6 @@ export const useGameStateStore = defineStore('gameState', {
       await this.saveGameState()
     },
 
-    // Métodos de hechizos
     async addSpell(spell) {
       const profilesStore = useProfilesStore()
 
@@ -268,11 +249,11 @@ export const useGameStateStore = defineStore('gameState', {
       const profilesStore = useProfilesStore()
 
       try {
-        console.log('🔍 addToReadyToCast - spellData recibido:', spellData)
+        console.log('addToReadyToCast - spellData recibido:', spellData)
 
         const response = await axios.post(`/api/ready-to-cast/${profilesStore.activeProfileId}`, spellData)
 
-        console.log('✅ Respuesta del backend:', response.data)
+        console.log('Respuesta del backend:', response.data)
         this.readyToCast.push(response.data)
         this.updateZeonToSpend()
       } catch (error) {
@@ -327,35 +308,29 @@ export const useGameStateStore = defineStore('gameState', {
       const profilesStore = useProfilesStore()
 
       try {
-        // Restar zeon total acumulado de la reserva de zeon
         if (this.zeonToSpend > 0) {
           this.rzeon = Math.max(this.rzeon - this.zeona, 0)
         }
 
-        // Calcular excedente de zeon si zeona > zeon_to_spend
         if (this.zeona > this.zeonToSpend) {
           const excedente = this.zeona - this.zeonToSpend
-          console.log('📊 Excedente de zeon calculado:', excedente)
+          console.log('Excedente de zeon calculado:', excedente)
 
+          // Surplus above 10 returns to the reserve; the first 10 are always lost
           if (excedente > 10) {
-            // Si el excedente es mayor a 10, devolver excedente - 10 a rzeon
             const zeonADevolver = excedente - 10
             this.rzeon = Math.min(this.rzeon + zeonADevolver, this.zeon)
-            // Los 10 restantes se pierden (van a zeonp)
             this.zeonp += 10
-            console.log(`✅ Devueltos ${zeonADevolver} a rzeon, ${10} perdidos a zeonp`)
+            console.log(`Devueltos ${zeonADevolver} a rzeon, ${10} perdidos a zeonp`)
           } else {
-            // Si el excedente es 10 o menos, todo se pierde (va a zeonp)
             this.zeonp += excedente
-            console.log(`✅ ${excedente} zeon perdidos a zeonp`)
+            console.log(`${excedente} zeon perdidos a zeonp`)
           }
         }
 
-        // Actualizar zeona a 0
         this.zeona = 0
         await this.saveGameState()
 
-        // Añadir a spell_mantain_list los hechizos marcados con spell_mantain_turn
         const spellsToMantain = this.readyToCast.filter(spell => spell.spell_mantain_turn === true)
 
         for (const spell of spellsToMantain) {
@@ -369,7 +344,6 @@ export const useGameStateStore = defineStore('gameState', {
           }
         }
 
-        // Recargar la lista de hechizos mantenidos
         const spellMantainResponse = await axios.get(`/api/spell-mantain/${profilesStore.activeProfileId}`)
         this.spellMantainList = spellMantainResponse.data
         this.updateMantainZeonToSpend()
@@ -396,7 +370,6 @@ export const useGameStateStore = defineStore('gameState', {
       }
     },
 
-    // Limpiar estado al hacer logout
     resetState() {
       this.turn_number = 0
       this.zeon = 0

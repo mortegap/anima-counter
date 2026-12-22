@@ -1,7 +1,6 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
-// Configuración del pool de PostgreSQL
 const pool = new Pool({
   host: process.env.DB_HOST || 'postgres',
   port: process.env.DB_PORT || 5432,
@@ -10,18 +9,15 @@ const pool = new Pool({
   password: process.env.DB_PASSWORD || 'anima_password_2024',
 });
 
-// Evento de conexión exitosa
 pool.on('connect', () => {
-  console.log('✓ Conexión a PostgreSQL establecida');
+  console.log('Conexión a PostgreSQL establecida');
 });
 
-// Evento de error
 pool.on('error', (err) => {
-  console.error('✗ Error inesperado en PostgreSQL:', err);
+  console.error('Error inesperado en PostgreSQL:', err);
   process.exit(-1);
 });
 
-// Función para verificar la salud de la base de datos
 async function checkDatabaseHealth() {
   try {
     const client = await pool.connect();

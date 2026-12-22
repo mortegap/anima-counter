@@ -1,10 +1,6 @@
 const { verifyToken } = require('../utils/jwt.utils');
 const { pool } = require('../config/database');
 
-/**
- * Middleware para autenticar el token JWT
- * Verifica el token en el header Authorization y añade el usuario a req.user
- */
 async function authenticateToken(req, res, next) {
   try {
     const authHeader = req.headers['authorization'];
@@ -23,10 +19,6 @@ async function authenticateToken(req, res, next) {
   }
 }
 
-/**
- * Middleware para verificar que el perfil pertenece al usuario autenticado
- * Debe usarse después de authenticateToken
- */
 async function verifyProfileAccess(req, res, next) {
   try {
     const { profileId } = req.params;

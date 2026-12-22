@@ -1,297 +1,48 @@
-# 🎲 Anima Counter
+# Anima Counter
 
-**Zeon Counter for Anima Beyond Fantasy**
+Web app to track Zeon, spells, life points and turns during Anima Beyond Fantasy sessions.
 
-![Vue.js](https://img.shields.io/badge/Vue.js-3.4-4fc08d?style=flat&logo=vuedotjs&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-18-339933?style=flat&logo=nodedotjs&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?style=flat&logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+- Turn counter, Zeon pool, accumulation, regeneration and lost Zeon
+- Personal grimoire with four levels per spell, a ready-to-cast list and maintained spells with their upkeep
+- Several character profiles per account
+- Light and dark theme, English and Spanish UI
+- Accounts with JWT authentication, everything stored in PostgreSQL
 
-Web application to manage Zeon, spells and combat in Anima Beyond Fantasy game sessions.
+Stack: Vue 3, Vite, Pinia and Vue Router in `frontend/`; Node.js and Express in `backend/`; PostgreSQL 15; nginx serves the build and proxies `/api/` to the backend.
 
----
-
-## 📋 Features
-
-- ⚡ **Zeon Management**: Turn counter, zeon pool, accumulation and regeneration
-- 📚 **Spell Grimoire**: Manage your personal spell list with 4 levels
-- 🎯 **Ready to Cast**: Select which spells to cast next turn
-- 🔄 **Maintained Spells**: Track active spells with maintenance cost
-- 👤 **Character Stats**: Max zeon, ACT, zeonic regeneration
-- 🌓 **Light/Dark Theme**: Adaptable interface with preference persistence
-- 🔐 **Authentication System**: Register and login with JWT
-- 💾 **Persistence**: All data saved in PostgreSQL
-
----
-
-## 🏗️ Architecture
-
-```
-┌─────────────┐         ┌──────────────┐         ┌──────────┐
-│  Frontend   │◄───────►│   Backend    │◄───────►│   DB     │
-│   Vue 3     │  REST   │   Node.js    │   SQL   │ Postgres │
-│  + Vite     │         │  + Express   │         │          │
-└─────────────┘         └──────────────┘         └──────────┘
-```
-
-**Tech Stack:**
-- **Frontend**: Vue 3, Vite, Pinia, Vue Router, Axios, Bootstrap Icons
-- **Backend**: Node.js, Express, JWT, Joi, bcrypt
-- **Database**: PostgreSQL 15
-- **Infrastructure**: Docker, Docker Compose, Nginx
-
----
-
-## 🚀 Installation
-
-### Prerequisites
-
-- Docker and Docker Compose installed
-- Ports 80, 3000 and 8080 available
-
-### With Docker (Recommended)
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/mortegap/anima-counter.git
-   cd anima-counter
-   ```
-
-2. **Configure environment variables**
-
-   Copy `.env.example` to `.env` and modify:
-   ```bash
-   cp .env.example .env
-   ```
-
-   Edit `.env`:
-   ```env
-   # PostgreSQL
-   POSTGRES_DB=anima_counter
-   POSTGRES_USER=anima_user
-   POSTGRES_PASSWORD=your_secure_password
-
-   # Backend
-   JWT_SECRET=your_very_long_and_secure_jwt_secret
-   NODE_ENV=production
-   ```
-
-3. **Build and start services**
-   ```bash
-   docker-compose up -d --build
-   ```
-
-4. **Access the application**
-   - Frontend: http://localhost
-   - Backend API: http://localhost:3000
-   - Adminer (DB management): http://localhost:8080
-
-5. **Verify status**
-   ```bash
-   docker-compose ps
-   ```
-
-   All containers should show `(healthy)`.
-
----
-
-## 📱 Usage
-
-### First Start
-
-1. **Register**: Create an account with username and password
-2. **Configure character**: Set max zeon, ACT and zeonic regeneration
-3. **Add spells**: Create your grimoire with your character's spells
-
-### During the Game
-
-**Turn Management:**
-- Use ← → arrows to advance/go back turns
-- **+1 day** button: Advance to next day and regenerate zeon
-- **Reset** button: Reset turn and accumulated zeon to 0
-
-**Zeon Management:**
-- **Zeon Pool**: Progress bar with available zeon
-- **Accumulate Zeon**: Toggle with checkbox
-- **Accumulated Zeon**: Automatically displayed when accumulating
-- **Lost Zeon**: Register zeon lost from hits or interruptions
-
-**Spell System:**
-1. **Add to grimoire**: "Add new spell" button in spell list
-2. **Prepare spell**: Select level and optionally mark "Maintain spell"
-3. **Cast spells**: "Cast Spells" button consumes zeon and moves to maintained if applicable
-4. **Stop maintaining**: Remove spells from maintained list
-
----
-
-## 📂 Project Structure
-
-```
-anima-counter/
-├── backend/
-│   ├── src/
-│   │   ├── config/          # DB configuration
-│   │   ├── controllers/     # Business logic
-│   │   ├── middleware/      # Authentication and validation
-│   │   ├── models/          # Data models
-│   │   ├── routes/          # Endpoint definitions
-│   │   ├── schemas/         # Joi validation
-│   │   ├── utils/           # Utilities (JWT, bcrypt)
-│   │   └── server.js        # Entry point
-│   ├── tests/               # Unit tests
-│   ├── package.json
-│   └── Dockerfile
-│
-├── frontend/
-│   ├── src/
-│   │   ├── assets/          # CSS and images
-│   │   ├── components/      # Vue components
-│   │   │   ├── spells/      # Spell system
-│   │   │   ├── character/   # Profiles
-│   │   │   ├── common/      # Reusable components
-│   │   │   └── layout/      # Header, footer
-│   │   ├── router/          # Vue Router
-│   │   ├── stores/          # Pinia stores
-│   │   ├── views/           # Pages
-│   │   ├── App.vue
-│   │   └── main.js
-│   ├── public/              # Static assets
-│   ├── dist/                # Production build
-│   ├── package.json
-│   ├── vite.config.js
-│   └── Dockerfile
-│
-├── init-db/
-│   └── 01-schema.sql        # PostgreSQL schema
-│
-├── docs/
-│   ├── API.md               # REST API documentation
-│   ├── DEVELOPMENT.md       # Development guide
-│   └── DOCKER_OPTIMIZATION.md
-│
-├── docker-compose.yaml      # Production
-├── docker-compose.dev.yml   # Development with hot-reload
-├── nginx.conf               # Nginx configuration
-├── Makefile                 # Development commands
-├── .env.example             # Environment variables example
-├── .gitignore
-└── README.md
-```
-
----
-
-## 💻 Development
-
-### Quick Commands (Makefile)
+## Production
 
 ```bash
-make help         # See all available commands
-
-# Development with hot-reload
-make dev          # Start development environment
-make dev-logs     # View logs in real-time
-make dev-down     # Stop containers
-make dev-clean    # Clean everything (containers + volumes)
-
-# Production
-make prod         # Start production
-make prod-logs    # View logs
-make prod-down    # Stop
-
-# Database
-make db-shell     # Connect to PostgreSQL
-make db-backup    # Create backup
-make db-restore FILE=backup.sql
-
-# Utilities
-make ps           # View container status
-make shell-backend # Shell in backend container
-make install      # Install dependencies locally
+cp .env.example .env    # set the passwords and JWT_SECRET
+make prod-build         # docker compose up -d --build
 ```
 
-### Local Development Without Docker
+| Service | Port | Variable |
+|---|---|---|
+| Frontend (nginx) | 80 | `APP_PORT` |
+| Backend API | 3000 | `BACKEND_PORT` |
+| PostgreSQL | 5432 | `DB_PORT` |
 
-**Backend:**
-```bash
-cd backend
-npm install
-cp .env.example .env  # Configure DATABASE_URL and JWT_SECRET
-npm run dev           # Port 3000
-```
+The compose file refuses to start without `JWT_SECRET`. All services have healthchecks; `docker compose ps` should show them `healthy`.
 
-**Frontend:**
-```bash
-cd frontend
-npm install
-npm run dev           # Port 5173
-```
-
-**Database:**
-```bash
-# PostgreSQL must be running locally
-createdb anima_counter
-psql anima_counter < init-db/01-schema.sql
-```
-
-### View Logs
+## Development
 
 ```bash
-# All services
-docker-compose logs -f
-
-# Specific service
-docker-compose logs -f backend
-docker-compose logs -f frontend
+make dev-build          # docker compose -f docker-compose.dev.yml up --build
 ```
 
-### Database Access
+Backend with nodemon on 3000 (Node inspector on 9229), Vite with HMR on http://localhost:5173, PostgreSQL on 5432 and Adminer on http://localhost:8080. The dev compose has defaults for every variable, so no `.env` is needed.
 
-**Adminer (Web UI):**
-- URL: http://localhost:8080
-- System: PostgreSQL
-- Server: postgres
-- User/Password: Configured in `.env`
+The dev database is seeded with demo accounts `demo` / `demo123` and `testuser` / `test123` from `dev-seed/`. Production never loads them: `init-db/99-dev-seed.sh` only runs the seed when `/dev-seed` is mounted, which only the dev compose does.
 
-**psql (CLI):**
-```bash
-docker-compose exec postgres psql -U anima_user -d anima_counter
-```
+`make help` lists every target (logs, shells, `db-shell`, `db-backup` into `backups/`, `db-restore FILE=...`, `db-reset`). Frontend lint: `cd frontend && npm run lint`. There is no test suite.
 
----
+## Database
 
-## 📚 Additional Documentation
+`init-db/` runs on the first start of an empty volume: `01-schema.sql`, then the numbered migrations. To apply a new migration to an existing database, run it by hand with `psql`.
 
-- **REST API**: [docs/API.md](docs/API.md) - Endpoints and authentication
-- **Development**: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) - Complete development guide
-- **Docker**: [docs/DOCKER_OPTIMIZATION.md](docs/DOCKER_OPTIMIZATION.md) - Optimizations and architecture
+On login the backend resets the combat state of every profile of the user (turn, accumulated and lost Zeon, ready-to-cast and maintained spells). Max Zeon, current Zeon, ACT, regeneration, life points and the grimoire persist.
 
----
+## License
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a branch (`git checkout -b feature/new-feature`)
-3. Commit your changes (`git commit -m 'Add new feature'`)
-4. Push to the branch (`git push origin feature/new-feature`)
-5. Open a Pull Request
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License. See [LICENSE.txt](LICENSE.txt) for details.
-
----
-
-## 🙏 Credits
-
-- **Developer**: [Moperez](https://github.com/mortegap)
-- **Game**: Anima Beyond Fantasy by Edge Entertainment
-- **Stack**: Vue.js, Node.js, PostgreSQL
-
----
-
-**Found a bug?** [Report issue](https://github.com/mortegap/anima-counter/issues)
-
-**Made with ❤️ for the Anima Beyond Fantasy community**
+MIT, see [LICENSE.txt](LICENSE.txt). Anima Beyond Fantasy belongs to its publishers.

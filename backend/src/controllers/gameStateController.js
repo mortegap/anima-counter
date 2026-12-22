@@ -1,9 +1,6 @@
 const { pool } = require('../config/database');
 const { resetCombatStateForProfile } = require('../utils/gameState.utils');
 
-/**
- * Obtener el estado del juego de un perfil
- */
 async function getGameState(req, res) {
   try {
     const { profileId } = req.params;
@@ -14,7 +11,6 @@ async function getGameState(req, res) {
     );
 
     if (gameStateResult.rows.length === 0) {
-      // Crear estado inicial si no existe
       const newGameState = await pool.query(`
         INSERT INTO game_state (user_profile_id, turn_number, zeon, rzeon, zeona, act, rzeoni, zeonp, acu, lock_state, zeon_to_spend, mantain_zeon_to_spend, life_points)
         VALUES ($1, 0, 0, 0, 0, 0, 0, 0, false, 0, 0, 0, 0)
@@ -31,9 +27,6 @@ async function getGameState(req, res) {
   }
 }
 
-/**
- * Actualizar el estado del juego
- */
 async function updateGameState(req, res) {
   try {
     const { profileId } = req.params;
@@ -42,7 +35,6 @@ async function updateGameState(req, res) {
       zeon_to_spend, mantain_zeon_to_spend, life_points
     } = req.body;
 
-    // UPDATE parcial usando COALESCE para mantener valores existentes si no se envían
     const updateResult = await pool.query(`
       UPDATE game_state
       SET
@@ -64,7 +56,6 @@ async function updateGameState(req, res) {
     `, [turn_number, zeon, rzeon, zeona, act, rzeoni, zeonp, acu, lock_state, zeon_to_spend, mantain_zeon_to_spend, life_points, profileId]);
 
     if (updateResult.rows.length === 0) {
-      // Crear si no existe con valores por defecto
       const newGameState = await pool.query(`
         INSERT INTO game_state (user_profile_id, turn_number, zeon, rzeon, zeona, act, rzeoni, zeonp, acu, lock_state, zeon_to_spend, mantain_zeon_to_spend, life_points)
         VALUES ($1, COALESCE($2, 0), COALESCE($3, 0), COALESCE($4, 0), COALESCE($5, 0), COALESCE($6, 0), COALESCE($7, 0), COALESCE($8, 0), COALESCE($9, false), COALESCE($10, 0), COALESCE($11, 0), COALESCE($12, 0), COALESCE($13, 0))
@@ -81,19 +72,12 @@ async function updateGameState(req, res) {
   }
 }
 
-/**
- * Resetear el estado de combate (mantiene características persistentes)
- * Resetea: turno, zeon actual, zeona, zeonp, hechizos listos y mantenidos
- * Mantiene: rzeon, act, rzeoni, lock_state, lista de hechizos
- */
 async function resetGameState(req, res) {
   try {
     const { profileId } = req.params;
 
-    // Usar la función helper que resetea solo valores de combate
     await resetCombatStateForProfile(profileId);
 
-    // Obtener el estado actualizado
     const gameStateResult = await pool.query(
       'SELECT * FROM game_state WHERE user_profile_id = $1',
       [profileId]

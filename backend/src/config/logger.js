@@ -1,7 +1,6 @@
 const winston = require('winston');
 const path = require('path');
 
-// Definir niveles de log personalizados con colores
 const customLevels = {
   levels: {
     error: 0,
@@ -19,10 +18,8 @@ const customLevels = {
   }
 };
 
-// Agregar colores a winston
 winston.addColors(customLevels.colors);
 
-// Formato personalizado para los logs
 const logFormat = winston.format.combine(
   winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
   winston.format.errors({ stack: true }),
@@ -34,31 +31,26 @@ const logFormat = winston.format.combine(
   })
 );
 
-// Crear directorio de logs si no existe
 const logsDir = path.join(__dirname, '../../logs');
 
-// Crear el logger
 const logger = winston.createLogger({
   levels: customLevels.levels,
   format: logFormat,
   transports: [
-    // Log de errores en archivo separado
     new winston.transports.File({
       filename: path.join(logsDir, 'error.log'),
       level: 'error',
-      maxsize: 5242880, // 5MB
+      maxsize: 5242880,
       maxFiles: 5,
     }),
-    // Log combinado de todo
     new winston.transports.File({
       filename: path.join(logsDir, 'combined.log'),
-      maxsize: 5242880, // 5MB
+      maxsize: 5242880,
       maxFiles: 5,
     }),
   ],
 });
 
-// Si no estamos en producción, también logear a consola
 if (process.env.NODE_ENV !== 'production') {
   logger.add(new winston.transports.Console({
     format: winston.format.combine(

@@ -60,3 +60,6 @@ temp/
 # Docker volumes (if any)
 data/
 postgres-data/
+
+# make db-backup output
+backups/

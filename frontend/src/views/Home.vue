@@ -1,17 +1,13 @@
 <template>
   <div>
-    <!-- Header Fijo -->
     <header class="header-fixed">
       <div class="header-container">
-        <!-- Logo y título -->
         <div class="d-flex align-items-center gap-2">
           <img src="/images/spellbook.png" alt="Spellbook" class="header-logo">
           <h5 class="mb-0">Anima Zeon Counter</h5>
         </div>
 
-        <!-- Botones desktop -->
         <div class="header-actions desktop-only">
-          <!-- Profile Selector -->
           <ProfileSelector />
 
           <a
@@ -46,7 +42,6 @@
           </button>
         </div>
 
-        <!-- Botón hamburguesa mobile -->
         <button
           class="btn btn-outline-secondary hamburger-btn mobile-only"
           @click="toggleMobileMenu"
@@ -56,10 +51,8 @@
         </button>
       </div>
 
-      <!-- Menú mobile desplegable -->
       <div class="mobile-menu" :class="{ 'mobile-menu-open': isMobileMenuOpen }">
         <div class="mobile-menu-content">
-          <!-- Profile Selector -->
           <div class="mobile-menu-item">
             <ProfileSelector />
           </div>
@@ -102,7 +95,6 @@
         </div>
       </div>
 
-      <!-- Backdrop del menú mobile -->
       <div
         class="mobile-menu-backdrop"
         :class="{ 'mobile-menu-backdrop-open': isMobileMenuOpen }"
@@ -112,31 +104,25 @@
 
     <div class="container-fluid main-content">
 
-    <!-- Loading State -->
     <div v-if="gameState.loading" class="text-center py-5">
       <div class="spinner-border text-primary" role="status">
         <span class="visually-hidden">{{ $t('common.loading') }}</span>
       </div>
     </div>
 
-    <!-- Error State -->
     <div v-if="gameState.error" class="alert alert-danger" role="alert">
       {{ gameState.error }}
     </div>
 
-    <!-- Main Content -->
     <div v-if="!gameState.loading" class="row">
-      <!-- Columna Izquierda -->
       <div class="col-lg-4">
         <CharacterStats />
       </div>
 
-      <!-- Columna Central -->
       <div class="col-lg-4">
         <ZeonControl />
       </div>
 
-      <!-- Columna Derecha - Hechizos -->
       <div class="col-lg-12">
         <SpellBook />
         <ReadyToCast />
@@ -183,17 +169,14 @@ export default {
     const isMobileMenuOpen = ref(false)
 
     onMounted(async () => {
-      // Cargar tema guardado
       const savedTheme = localStorage.getItem('theme')
       isDarkMode.value = savedTheme === 'dark'
       if (isDarkMode.value) {
         document.body.classList.add('dark-mode')
       }
 
-      // Cargar datos del juego
       await gameState.loadGameData()
 
-      // Cargar datos de hechizos
       await spellsStore.fetchSpellBook()
       await spellsStore.fetchReadyToCast()
       await spellsStore.fetchMaintainedSpells()
@@ -279,7 +262,6 @@ export default {
   padding: 1rem;
 }
 
-/* Mostrar/ocultar según el tamaño de pantalla */
 .desktop-only {
   display: flex;
 }
@@ -288,7 +270,6 @@ export default {
   display: none;
 }
 
-/* Menú móvil */
 .mobile-menu {
   position: fixed;
   top: 60px;
@@ -340,7 +321,6 @@ export default {
   padding: 0.375rem 0.75rem;
 }
 
-/* Dark mode */
 body.dark-mode .header-fixed {
   background: #1a1a1a;
   box-shadow: 0 2px 4px rgba(255, 255, 255, 0.1);
@@ -351,7 +331,6 @@ body.dark-mode .mobile-menu {
   box-shadow: -2px 0 8px rgba(255, 255, 255, 0.1);
 }
 
-/* Media queries para responsive */
 @media (max-width: 768px) {
   .header-fixed {
     padding: 0.75rem 1rem;

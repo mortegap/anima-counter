@@ -4,7 +4,6 @@
       <h5 class="mb-0">{{ $t('zeonControl.title') }}</h5>
     </div>
     <div class="card-body">
-      <!-- Sección de Turno (integrada desde TurnCounter) -->
       <div>
         <h6 class="text-muted mb-3 text-center">{{ $t('zeonControl.turn') }}</h6>
         <div class="d-flex justify-content-center align-items-center gap-3">
@@ -51,7 +50,6 @@
           {{ $t('zeonControl.regeneration') }}: +{{ gameState.rzeoni }} {{ $t('zeonControl.zeonPerDay') }}
         </div>    
       <div class="row g-3">
-        <!-- Reserva de Zeon (rzeon) - Barra de progreso -->
         <div class="col-12">
           <label class="form-label">{{ $t('zeonControl.zeonPool') }}</label>
           <div class="progress" style="height: 30px;">
@@ -66,7 +64,6 @@
           </div>
         </div>
 
-        <!-- Checkbox Acumulación -->
         <div class="col-12">
           <div class="form-check">
             <input
@@ -82,7 +79,6 @@
           </div>
         </div>
 
-        <!-- Zeon Acumulado -->
         <div class="col-md-6">
           <label for="zeon-control-accumulated" class="form-label">{{ $t('zeonControl.accumulatedZeon') }}</label>
           <input
@@ -93,7 +89,6 @@
           >
         </div>
 
-        <!-- Zeon Perdido -->
         <div class="col-md-6">
           <label for="zeon-control-lost" class="form-label">{{ $t('zeonControl.lostZeon') }}</label>
           <div class="input-group">
@@ -126,12 +121,10 @@ export default {
     const maxZeon = ref(gameState.zeon)
     const acuCheckbox = ref(gameState.acu)
 
-    // Sincronizar maxZeon con gameState.zeon
     watch(() => gameState.zeon, (newVal) => {
       maxZeon.value = newVal
     })
 
-    // Sincronizar checkbox con gameState.acu
     watch(() => gameState.acu, (newVal) => {
       acuCheckbox.value = newVal
     })
@@ -172,7 +165,6 @@ export default {
     }
 
 
-    // Funciones de turno (integradas desde TurnCounter)
     const nextTurn = async () => {
       await gameState.nextTurn()
     }

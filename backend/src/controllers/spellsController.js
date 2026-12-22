@@ -1,10 +1,6 @@
 const { pool } = require('../config/database');
 
-// ===== SPELLS =====
 
-/**
- * Obtener todos los hechizos de un perfil
- */
 async function getSpells(req, res) {
   try {
     const { profileId } = req.params;
@@ -21,9 +17,6 @@ async function getSpells(req, res) {
   }
 }
 
-/**
- * Crear un nuevo hechizo
- */
 async function createSpell(req, res) {
   try {
     const { profileId } = req.params;
@@ -33,7 +26,6 @@ async function createSpell(req, res) {
       spell_arcane_mantain, spell_via
     } = req.body;
 
-    // Validación básica
     if (!spell_name || spell_base == null || spell_inter == null || spell_advanced == null || spell_arcane == null) {
       return res.status(400).json({ error: 'Todos los campos del hechizo son requeridos' });
     }
@@ -51,9 +43,6 @@ async function createSpell(req, res) {
   }
 }
 
-/**
- * Eliminar un hechizo
- */
 async function deleteSpell(req, res) {
   try {
     const { profileId, spellId } = req.params;
@@ -74,11 +63,7 @@ async function deleteSpell(req, res) {
   }
 }
 
-// ===== READY TO CAST =====
 
-/**
- * Obtener todos los hechizos ready to cast de un perfil
- */
 async function getReadyToCast(req, res) {
   try {
     const { profileId } = req.params;
@@ -95,21 +80,17 @@ async function getReadyToCast(req, res) {
   }
 }
 
-/**
- * Crear un nuevo hechizo ready to cast
- */
 async function createReadyToCast(req, res) {
   try {
     const { profileId } = req.params;
     const { spell_id, spell_name, spell_zeon, spell_mantain, spell_mantain_turn, spell_index } = req.body;
 
-    console.log('🔍 Backend - createReadyToCast');
-    console.log('📦 profileId:', profileId);
-    console.log('📦 req.body:', req.body);
+    console.log('Backend - createReadyToCast');
+    console.log('profileId:', profileId);
+    console.log('req.body:', req.body);
 
-    // Validación básica
     if (!spell_name || spell_zeon == null) {
-      console.log('❌ Validación fallida:', { spell_name, spell_zeon });
+      console.log('Validación fallida:', { spell_name, spell_zeon });
       return res.status(400).json({ error: 'Nombre del hechizo y zeon son requeridos' });
     }
 
@@ -126,9 +107,6 @@ async function createReadyToCast(req, res) {
   }
 }
 
-/**
- * Eliminar un hechizo ready to cast
- */
 async function deleteReadyToCast(req, res) {
   try {
     const { profileId, readyToCastId } = req.params;
@@ -149,9 +127,6 @@ async function deleteReadyToCast(req, res) {
   }
 }
 
-/**
- * Eliminar todos los ready to cast de un perfil
- */
 async function deleteAllReadyToCast(req, res) {
   try {
     const { profileId } = req.params;
@@ -168,11 +143,7 @@ async function deleteAllReadyToCast(req, res) {
   }
 }
 
-// ===== SPELL MANTAIN =====
 
-/**
- * Obtener todos los hechizos en mantenimiento de un perfil
- */
 async function getSpellMantain(req, res) {
   try {
     const { profileId } = req.params;
@@ -189,15 +160,11 @@ async function getSpellMantain(req, res) {
   }
 }
 
-/**
- * Crear un nuevo hechizo en mantenimiento
- */
 async function createSpellMantain(req, res) {
   try {
     const { profileId } = req.params;
     const { spell_id, spell_name, spell_mantain, spell_index } = req.body;
 
-    // Validación básica
     if (!spell_name || spell_mantain == null) {
       return res.status(400).json({ error: 'Nombre del hechizo y mantain son requeridos' });
     }
@@ -215,9 +182,6 @@ async function createSpellMantain(req, res) {
   }
 }
 
-/**
- * Eliminar un hechizo en mantenimiento
- */
 async function deleteSpellMantain(req, res) {
   try {
     const { profileId, spellMantainId } = req.params;
@@ -238,9 +202,6 @@ async function deleteSpellMantain(req, res) {
   }
 }
 
-/**
- * Eliminar todos los spell mantain de un perfil
- */
 async function deleteAllSpellMantain(req, res) {
   try {
     const { profileId } = req.params;

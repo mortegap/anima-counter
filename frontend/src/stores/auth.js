@@ -10,7 +10,6 @@ export const useAuthStore = defineStore('auth', {
   }),
 
   getters: {
-    // Mantener compatibilidad con código existente
     currentProfileId: () => {
       const profilesStore = useProfilesStore()
       return profilesStore.activeProfileId
@@ -29,15 +28,12 @@ export const useAuthStore = defineStore('auth', {
         this.token = response.data.token
         this.user = response.data.user
 
-        // Guardar token en localStorage
         localStorage.setItem('token', this.token)
 
-        // Configurar header de autenticación para futuras peticiones
         axios.defaults.headers.common['Authorization'] = `Bearer ${this.token}`
 
         this.isAuthenticated = true
 
-        // Cargar perfiles usando el profiles store
         const profilesStore = useProfilesStore()
         await profilesStore.fetchProfiles()
 
@@ -61,15 +57,12 @@ export const useAuthStore = defineStore('auth', {
         this.token = response.data.token
         this.user = response.data.user
 
-        // Guardar token en localStorage
         localStorage.setItem('token', this.token)
 
-        // Configurar header de autenticación
         axios.defaults.headers.common['Authorization'] = `Bearer ${this.token}`
 
         this.isAuthenticated = true
 
-        // Cargar perfiles usando el profiles store
         const profilesStore = useProfilesStore()
         await profilesStore.fetchProfiles()
 
@@ -84,19 +77,15 @@ export const useAuthStore = defineStore('auth', {
     },
 
     logout() {
-      // Limpiar estado de auth
       this.user = null
       this.token = null
       this.isAuthenticated = false
 
-      // Limpiar estado de perfiles
       const profilesStore = useProfilesStore()
       profilesStore.resetState()
 
-      // Limpiar localStorage
       localStorage.removeItem('token')
 
-      // Limpiar header de autenticación
       delete axios.defaults.headers.common['Authorization']
     },
 
@@ -108,17 +97,14 @@ export const useAuthStore = defineStore('auth', {
       }
 
       try {
-        // Configurar header antes de verificar
         axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
 
-        // Verificar token con el backend
         const response = await axios.get('/api/auth/verify')
 
         this.token = token
         this.user = response.data.user
         this.isAuthenticated = true
 
-        // Cargar perfiles usando el profiles store
         const profilesStore = useProfilesStore()
         await profilesStore.fetchProfiles()
 

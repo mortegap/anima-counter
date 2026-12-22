@@ -112,7 +112,6 @@ export default {
           spell_index: gameState.readyToCast.length
         });
 
-        // Limpiar formulario
         loadSpellName.value = '';
         loadSpellZeon.value = 0;
         loadSpellMantain.value = 0;

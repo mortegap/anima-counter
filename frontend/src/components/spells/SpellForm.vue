@@ -1,6 +1,5 @@
 <template>
   <div>
-    <!-- Modal -->
     <div v-if="showModal" class="modal-overlay" @click.self="closeModal">
       <div class="modal-container">
         <div class="modal-header">
@@ -151,12 +150,10 @@ export default {
     };
 
     const handleAddSpell = async () => {
-      // Validar solo que tenga nombre (los costes pueden ser 0)
       if (!formData.value.spell_name || formData.value.spell_name.trim() === '') {
         return;
       }
 
-      // Validar que los valores numéricos sean números válidos (0 es válido)
       if (typeof formData.value.spell_base !== 'number' ||
           typeof formData.value.spell_inter !== 'number' ||
           typeof formData.value.spell_advanced !== 'number' ||
@@ -167,7 +164,6 @@ export default {
       try {
         await spellsStore.addSpell(formData.value);
 
-        // Limpiar formulario
         formData.value = {
           spell_name: '',
           spell_via: '',
@@ -181,7 +177,6 @@ export default {
           spell_arcane_mantain: 0
         };
 
-        // Cerrar modal
         closeModal();
       } catch (error) {
         console.error('Error añadiendo hechizo:', error);
@@ -239,7 +234,6 @@ export default {
   margin-bottom: 1rem;
 }
 
-/* Modal Styles */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -338,7 +332,6 @@ export default {
   margin-top: 1rem;
 }
 
-/* Dark Mode */
 body.dark-mode .modal-overlay {
   background-color: rgba(0, 0, 0, 0.8);
 }

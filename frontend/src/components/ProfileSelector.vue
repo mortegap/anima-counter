@@ -1,6 +1,5 @@
 <template>
   <div class="profile-selector">
-    <!-- Dropdown del perfil activo -->
     <div class="dropdown" ref="dropdownRef">
       <button
         class="btn btn-outline-dark dropdown-toggle profile-btn"
@@ -16,7 +15,6 @@
         class="dropdown-menu dropdown-menu-end"
         :class="{ show: isDropdownOpen }"
       >
-        <!-- Lista de perfiles -->
         <li v-for="profile in profilesStore.profiles" :key="profile.id">
           <a
             class="dropdown-item d-flex justify-content-between align-items-center"
@@ -31,7 +29,6 @@
 
         <li v-if="profilesStore.profiles.length > 0"><hr class="dropdown-divider"></li>
 
-        <!-- Botón para crear nuevo perfil -->
         <li>
           <a
             class="dropdown-item"
@@ -44,7 +41,6 @@
           </a>
         </li>
 
-        <!-- Botón para gestionar perfiles -->
         <li>
           <a
             class="dropdown-item"
@@ -58,7 +54,6 @@
       </ul>
     </div>
 
-    <!-- Modal para crear nuevo perfil -->
     <div
       class="modal fade"
       :class="{ show: showCreateModal, 'd-block': showCreateModal }"
@@ -105,7 +100,6 @@
       </div>
     </div>
 
-    <!-- Modal para gestionar perfiles -->
     <div
       class="modal fade"
       :class="{ show: showManageModal, 'd-block': showManageModal }"
@@ -126,7 +120,6 @@
                 :key="profile.id"
                 class="list-group-item d-flex justify-content-between align-items-center"
               >
-                <!-- Modo vista -->
                 <div v-if="editingProfileId !== profile.id" class="d-flex align-items-center flex-grow-1">
                   <i class="bi bi-person-circle me-3 fs-4"></i>
                   <div>
@@ -140,7 +133,6 @@
                   </div>
                 </div>
 
-                <!-- Modo edición -->
                 <div v-else class="d-flex align-items-center flex-grow-1">
                   <input
                     type="text"
@@ -151,7 +143,6 @@
                   >
                 </div>
 
-                <!-- Botones de acción -->
                 <div class="btn-group ms-2">
                   <template v-if="editingProfileId !== profile.id">
                     <button
@@ -199,7 +190,6 @@
       </div>
     </div>
 
-    <!-- Backdrop para los modales -->
     <div
       class="modal-backdrop fade"
       :class="{ show: showCreateModal || showManageModal }"
@@ -216,48 +206,32 @@ import { useGameStateStore } from '../stores/gameState'
 const profilesStore = useProfilesStore()
 const gameStateStore = useGameStateStore()
 
-// Referencias
 const dropdownRef = ref(null)
 
-// Estado del dropdown
 const isDropdownOpen = ref(false)
 
-// Estado para crear nuevo perfil
 const showCreateModal = ref(false)
 const newProfileName = ref('')
 const createError = ref(null)
 
-// Estado para gestionar perfiles
 const showManageModal = ref(false)
 const editingProfileId = ref(null)
 const editingProfileName = ref('')
 const manageError = ref(null)
 
-/**
- * Toggle dropdown
- */
 function toggleDropdown() {
   isDropdownOpen.value = !isDropdownOpen.value
 }
 
-/**
- * Cerrar dropdown
- */
 function closeDropdown() {
   isDropdownOpen.value = false
 }
 
-/**
- * Seleccionar perfil y cerrar dropdown
- */
 async function selectProfile(profileId) {
   closeDropdown()
   await handleProfileSwitch(profileId)
 }
 
-/**
- * Abrir modal de crear
- */
 function openCreateModal() {
   closeDropdown()
   showCreateModal.value = true
@@ -265,52 +239,36 @@ function openCreateModal() {
   newProfileName.value = ''
 }
 
-/**
- * Cerrar modal de crear
- */
 function closeCreateModal() {
   showCreateModal.value = false
   createError.value = null
   newProfileName.value = ''
 }
 
-/**
- * Abrir modal de gestionar
- */
 function openManageModal() {
   closeDropdown()
   showManageModal.value = true
   manageError.value = null
 }
 
-/**
- * Cerrar modal de gestionar
- */
 function closeManageModal() {
   showManageModal.value = false
   manageError.value = null
   cancelEdit()
 }
 
-/**
- * Cambiar de perfil
- */
 async function handleProfileSwitch(profileId) {
   if (profileId === profilesStore.activeProfileId) {
-    return // Ya está activo
+    return
   }
 
   try {
-    // Guardar estado actual antes de cambiar
     await gameStateStore.saveGameState()
 
-    // Cambiar perfil
     await profilesStore.activateProfile(profileId)
 
-    // Limpiar estado actual
     gameStateStore.resetState()
 
-    // Cargar datos del nuevo perfil
     await gameStateStore.loadGameData()
   } catch (error) {
     console.error('Error cambiando perfil:', error)
@@ -318,9 +276,6 @@ async function handleProfileSwitch(profileId) {
   }
 }
 
-/**
- * Crear nuevo perfil
- */
 async function createNewProfile() {
   createError.value = null
 
@@ -328,34 +283,23 @@ async function createNewProfile() {
     const profile = await profilesStore.createProfile(newProfileName.value)
     closeCreateModal()
 
-    // Opcional: cambiar automáticamente al nuevo perfil
-    // await handleProfileSwitch(profile.id)
   } catch (error) {
     createError.value = error.message || 'Error al crear el perfil'
   }
 }
 
-/**
- * Iniciar edición de un perfil
- */
 function startEdit(profile) {
   editingProfileId.value = profile.id
   editingProfileName.value = profile.name
   manageError.value = null
 }
 
-/**
- * Cancelar edición
- */
 function cancelEdit() {
   editingProfileId.value = null
   editingProfileName.value = ''
   manageError.value = null
 }
 
-/**
- * Guardar edición de perfil
- */
 async function saveProfileEdit(profileId) {
   manageError.value = null
 
@@ -367,9 +311,6 @@ async function saveProfileEdit(profileId) {
   }
 }
 
-/**
- * Confirmar eliminación de perfil
- */
 async function confirmDelete(profile) {
   if (profile.id === profilesStore.activeProfileId) {
     manageError.value = 'No puedes eliminar el perfil activo'
@@ -390,16 +331,12 @@ async function confirmDelete(profile) {
   }
 }
 
-/**
- * Cerrar dropdown al hacer clic fuera
- */
 function handleClickOutside(event) {
   if (dropdownRef.value && !dropdownRef.value.contains(event.target)) {
     closeDropdown()
   }
 }
 
-// Lifecycle hooks
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
 })
@@ -467,7 +404,6 @@ onBeforeUnmount(() => {
   background-color: var(--bs-light);
 }
 
-/* Botón de perfil - modo claro */
 .profile-btn {
   color: #212529;
   border-color: #212529;
@@ -479,7 +415,6 @@ onBeforeUnmount(() => {
   border-color: #212529;
 }
 
-/* Dark mode support */
 body.dark-mode .profile-btn {
   color: #ffffff;
   border-color: #ffffff;

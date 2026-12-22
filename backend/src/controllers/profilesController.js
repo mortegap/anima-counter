@@ -1,8 +1,5 @@
 const { pool } = require('../config/database');
 
-/**
- * Obtener todos los perfiles del usuario autenticado
- */
 async function getProfiles(req, res) {
   try {
     const profilesResult = await pool.query(
@@ -17,9 +14,6 @@ async function getProfiles(req, res) {
   }
 }
 
-/**
- * Crear un nuevo perfil para el usuario autenticado
- */
 async function createProfile(req, res) {
   try {
     const { name } = req.body;
@@ -33,7 +27,6 @@ async function createProfile(req, res) {
       [req.user.id, name]
     );
 
-    // Crear estado inicial del juego para el nuevo perfil
     await pool.query(`
       INSERT INTO game_state (user_profile_id, turn_number, zeon, rzeon, act, rzeoni, zeona, zeonp, acu, lock_state, zeon_to_spend, mantain_zeon_to_spend)
       VALUES ($1, 0, 0, 0, 0, 0, 0, 0, false, 0, 0, 0)
@@ -46,9 +39,6 @@ async function createProfile(req, res) {
   }
 }
 
-/**
- * Actualizar un perfil existente
- */
 async function updateProfile(req, res) {
   try {
     const { profileId } = req.params;
@@ -74,14 +64,10 @@ async function updateProfile(req, res) {
   }
 }
 
-/**
- * Eliminar un perfil
- */
 async function deleteProfile(req, res) {
   try {
     const { profileId } = req.params;
 
-    // Verificar que no sea el único perfil del usuario
     const countResult = await pool.query(
       'SELECT COUNT(*) FROM user_profiles WHERE user_id = $1',
       [req.user.id]
@@ -107,9 +93,6 @@ async function deleteProfile(req, res) {
   }
 }
 
-/**
- * Obtener un perfil específico por ID
- */
 async function getProfileById(req, res) {
   try {
     const { profileId } = req.params;

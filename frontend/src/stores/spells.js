@@ -5,12 +5,10 @@ import { useAuthStore } from './auth';
 import { useGameStateStore } from './gameState';
 
 export const useSpellsStore = defineStore('spells', () => {
-  // State
   const spellBook = ref([]);
   const readyToCast = ref([]);
   const spellMantainList = ref([]);
 
-  // Computed
   const zeonToSpend = computed(() => {
     return readyToCast.value.reduce((total, spell) => {
       return total + parseInt(spell.spellZeon || 0);
@@ -23,7 +21,6 @@ export const useSpellsStore = defineStore('spells', () => {
     }, 0);
   });
 
-  // Actions - SpellBook
   async function fetchSpellBook() {
     const authStore = useAuthStore();
     if (!authStore.currentProfileId) return;
@@ -75,7 +72,6 @@ export const useSpellsStore = defineStore('spells', () => {
     }
   }
 
-  // Actions - Ready to Cast
   async function fetchReadyToCast() {
     const authStore = useAuthStore();
     if (!authStore.currentProfileId) return;
@@ -148,7 +144,6 @@ export const useSpellsStore = defineStore('spells', () => {
     }
   }
 
-  // Actions - Maintained Spells
   async function fetchMaintainedSpells() {
     const authStore = useAuthStore();
     if (!authStore.currentProfileId) return;
@@ -187,14 +182,12 @@ export const useSpellsStore = defineStore('spells', () => {
     }
   }
 
-  // Actions - Cast Spell (complex operation)
   async function castSpell() {
     const authStore = useAuthStore();
     const gameStateStore = useGameStateStore();
     if (!authStore.currentProfileId) return;
 
     try {
-      // 1. Mantener hechizos marcados
       const spellsToMantain = readyToCast.value.filter(entry => entry.spellMantainTurn === true);
 
       for (const spell of spellsToMantain) {
@@ -217,7 +210,6 @@ export const useSpellsStore = defineStore('spells', () => {
         });
       }
 
-      // 2. Gasto de Zeon
       let zeona = parseInt(gameStateStore.zeona) - parseInt(zeonToSpend.value);
       let rzeon = parseInt(gameStateStore.rzeon);
       let zeonp = parseInt(gameStateStore.zeonp);
@@ -231,16 +223,13 @@ export const useSpellsStore = defineStore('spells', () => {
         zeona = 0;
       }
 
-      // Actualizar game state
       gameStateStore.zeona = zeona;
       gameStateStore.rzeon = rzeon;
       gameStateStore.zeonp = zeonp;
 
-      // 3. Limpiar ready to cast
       await axios.delete(`/api/ready-to-cast/${authStore.currentProfileId}`);
       readyToCast.value = [];
 
-      // 4. Guardar cambios en game state
       await gameStateStore.saveGameState();
     } catch (error) {
       console.error('Error casting spell:', error);
@@ -248,7 +237,6 @@ export const useSpellsStore = defineStore('spells', () => {
     }
   }
 
-  // Reset all spell data
   function resetSpellData() {
     spellBook.value = [];
     readyToCast.value = [];
@@ -256,14 +244,11 @@ export const useSpellsStore = defineStore('spells', () => {
   }
 
   return {
-    // State
     spellBook,
     readyToCast,
     spellMantainList,
-    // Computed
     zeonToSpend,
     mantainZeonToSpend,
-    // Actions
     fetchSpellBook,
     addSpell,
     removeSpell,

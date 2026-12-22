@@ -25,11 +25,9 @@ const router = createRouter({
   routes
 })
 
-// Navigation guard para rutas protegidas
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
 
-  // Verificar autenticación si hay token en localStorage pero el store no está autenticado
   if (!authStore.isAuthenticated && localStorage.getItem('token')) {
     await authStore.checkAuth()
   }

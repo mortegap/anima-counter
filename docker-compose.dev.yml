@@ -1,5 +1,4 @@
 services:
-  # Base de datos PostgreSQL (igual que producción)
   postgres:
     image: postgres:15-alpine
     container_name: anima-counter-db-dev
@@ -12,6 +11,7 @@ services:
     volumes:
       - postgres_data_dev:/var/lib/postgresql/data
       - ./init-db:/docker-entrypoint-initdb.d
+      - ./dev-seed:/dev-seed:ro
     ports:
       - "${DB_PORT:-5432}:5432"
     networks:
@@ -22,7 +22,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # Backend API Node.js - Modo desarrollo con hot-reload
   backend:
     build:
       context: ./backend
@@ -32,7 +31,7 @@ services:
     restart: unless-stopped
     ports:
       - "${BACKEND_PORT:-3000}:3000"
-      - "9229:9229"  # Puerto para debug de Node.js
+      - "9229:9229"
     networks:
       - anima-network-dev
     depends_on:
@@ -45,18 +44,17 @@ services:
       - DB_NAME=${DB_NAME:-anima_counter_dev}
       - DB_USER=${DB_USER:-anima_user}
       - DB_PASSWORD=${DB_PASSWORD:-dev_password}
+      - JWT_SECRET=${JWT_SECRET:-dev_jwt_secret_not_for_production}
       - PORT=${BACKEND_PORT:-3000}
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
       - LOG_LEVEL=debug
     volumes:
-      # Montar código fuente para hot-reload
       - ./backend/src:/usr/src/app/src:ro
       - ./backend/package.json:/usr/src/app/package.json:ro
-      # Volume para node_modules (evita sobrescribir)
+      # Keeps the image's node_modules from being hidden by the source mounts
       - backend_node_modules:/usr/src/app/node_modules
     command: npm run dev
 
-  # Frontend Vue.js - Modo desarrollo con Vite HMR
   frontend:
     build:
       context: ./frontend
@@ -74,17 +72,14 @@ services:
       - NODE_ENV=development
       - VITE_API_URL=http://localhost:${BACKEND_PORT:-3000}
     volumes:
-      # Montar código fuente para HMR (Hot Module Replacement)
       - ./frontend/src:/app/src:ro
       - ./frontend/public:/app/public:ro
       - ./frontend/index.html:/app/index.html:ro
       - ./frontend/vite.config.js:/app/vite.config.js:ro
       - ./frontend/package.json:/app/package.json:ro
-      # Volume para node_modules (evita sobrescribir)
       - frontend_node_modules:/app/node_modules
     command: npm run dev -- --host 0.0.0.0
 
-  # Adminer para gestión de la base de datos
   adminer:
     image: adminer:latest
     container_name: anima-counter-adminer-dev

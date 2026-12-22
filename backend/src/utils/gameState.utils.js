@@ -1,14 +1,7 @@
 const { pool } = require('../config/database');
 
-/**
- * Resetea los valores de combate para todos los perfiles de un usuario
- * Mantiene los valores de características persistentes
- *
- * @param {string} userId - ID del usuario
- */
 async function resetCombatStateForUser(userId) {
   try {
-    // Obtener todos los perfiles del usuario
     const profilesResult = await pool.query(
       'SELECT id FROM user_profiles WHERE user_id = $1',
       [userId]
@@ -17,7 +10,6 @@ async function resetCombatStateForUser(userId) {
     const profiles = profilesResult.rows;
 
     for (const profile of profiles) {
-      // Resetear game_state (mantiene rzeon, zeon, rzeoni, act, lock_state)
       await pool.query(`
         UPDATE game_state
         SET
@@ -30,13 +22,11 @@ async function resetCombatStateForUser(userId) {
         WHERE user_profile_id = $1
       `, [profile.id]);
 
-      // Limpiar hechizos listos para lanzar
       const readyToCastResult = await pool.query(
         'DELETE FROM ready_to_cast WHERE user_profile_id = $1',
         [profile.id]
       );
 
-      // Limpiar hechizos en mantenimiento
       const spellMantainResult = await pool.query(
         'DELETE FROM spell_mantain_list WHERE user_profile_id = $1',
         [profile.id]
@@ -45,7 +35,7 @@ async function resetCombatStateForUser(userId) {
       console.log(`  - Perfil ${profile.id}: ${readyToCastResult.rowCount} ready_to_cast, ${spellMantainResult.rowCount} spell_mantain eliminados`);
     }
 
-    console.log(`✓ Estado de combate reseteado para usuario ${userId} (${profiles.length} perfiles)`);
+    console.log(`Estado de combate reseteado para usuario ${userId} (${profiles.length} perfiles)`);
     return true;
   } catch (error) {
     console.error('Error reseteando estado de combate:', error);
@@ -53,14 +43,8 @@ async function resetCombatStateForUser(userId) {
   }
 }
 
-/**
- * Resetea el estado de combate para un perfil específico
- *
- * @param {string} profileId - ID del perfil
- */
 async function resetCombatStateForProfile(profileId) {
   try {
-    // Resetear game_state (mantiene rzeon, zeon, rzeoni, act, lock_state)
     await pool.query(`
       UPDATE game_state
       SET
@@ -73,19 +57,17 @@ async function resetCombatStateForProfile(profileId) {
       WHERE user_profile_id = $1
     `, [profileId]);
 
-    // Limpiar hechizos listos para lanzar
     const readyToCastResult = await pool.query(
       'DELETE FROM ready_to_cast WHERE user_profile_id = $1',
       [profileId]
     );
 
-    // Limpiar hechizos en mantenimiento
     const spellMantainResult = await pool.query(
       'DELETE FROM spell_mantain_list WHERE user_profile_id = $1',
       [profileId]
     );
 
-    console.log(`✓ Estado de combate reseteado para perfil ${profileId}: ${readyToCastResult.rowCount} ready_to_cast, ${spellMantainResult.rowCount} spell_mantain eliminados`);
+    console.log(`Estado de combate reseteado para perfil ${profileId}: ${readyToCastResult.rowCount} ready_to_cast, ${spellMantainResult.rowCount} spell_mantain eliminados`);
     return true;
   } catch (error) {
     console.error('Error reseteando estado de combate del perfil:', error);
